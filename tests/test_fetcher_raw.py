@@ -95,10 +95,13 @@ class TestFetchRaw:
         assert resp.body == b"x" * 10
 
     def test_error_transport_failure_raises_fetcher_error(self):
-        with patch(
-            "scrape_kit.fetcher.raw.urllib.request.urlopen",
-            side_effect=TimeoutError("timed out"),
-        ), pytest.raises(FetcherError, match="Raw fetch failed") as exc_info:
+        with (
+            patch(
+                "scrape_kit.fetcher.raw.urllib.request.urlopen",
+                side_effect=TimeoutError("timed out"),
+            ),
+            pytest.raises(FetcherError, match="Raw fetch failed") as exc_info,
+        ):
             fetch_raw("https://example.com", timeout=1.0)
         assert exc_info.value.url == "https://example.com"
 
