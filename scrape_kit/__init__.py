@@ -60,6 +60,11 @@ __all__ = [
     "browser",
     "scrape",
     "reset_shared",
+    # Fetcher — bounded raw-response API (no configure needed)
+    "RawResponse",
+    "fetch_raw",
+    "fetch_json",
+    "fetch_html",
     # Configure helpers
     "configure",
     "configure_defaults",
@@ -96,6 +101,10 @@ _LAZY_IMPORTS: dict[str, str] = {
     "browser": "fetcher",
     "scrape": "fetcher",
     "reset_shared": "fetcher",
+    "RawResponse": "fetcher",
+    "fetch_raw": "fetcher",
+    "fetch_json": "fetcher",
+    "fetch_html": "fetcher",
     "SimilarityEngine": "matching",
     "BaseStorageManager": "storage",
     "BufferedStorageManager": "storage",

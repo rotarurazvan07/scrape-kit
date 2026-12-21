@@ -8,6 +8,7 @@ from scrapling.fetchers import ProxyRotator
 from . import _state
 from ._state import reset_shared
 from .batch_types import RetryHook, ScrapeMode
+from .raw import RawResponse, fetch_html, fetch_json, fetch_raw
 from .session import InteractiveSession
 from .web_fetcher import WebFetcher
 
@@ -122,4 +123,9 @@ __all__ = [
     "browser",
     "scrape",
     "reset_shared",
+    # Bounded raw-response API (stdlib urllib, independent of the scrapling engine).
+    "RawResponse",
+    "fetch_raw",
+    "fetch_json",
+    "fetch_html",
 ]

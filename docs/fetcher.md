@@ -9,6 +9,7 @@ from scrape_kit import (
     FetcherError,
     InteractiveSession,
     ProxyRotator,
+    RawResponse,
     RetryHook,
     ScrapeMode,
     WebFetcher,
@@ -16,6 +17,9 @@ from scrape_kit import (
     configure,
     configure_defaults,
     fetch,
+    fetch_html,
+    fetch_json,
+    fetch_raw,
     is_blocked,
     reset_shared,
     scrape,
@@ -260,6 +264,55 @@ Configured values merge over the defaults, so listing `429: 5` leaves `403` and 
 - On the browser path, a listed status with a budget above `0` is never delivered as a successful bypass; `0` delivers it. Unlisted non-default statuses keep the previous behavior.
 
 Without the key, behavior, messages, and logs are identical to previous releases.
+
+## Fetch a raw response
+
+Use `fetch_raw()` when you need the status, headers, and body bytes instead of decoded HTML. It performs one HTTP round-trip through the standard library, with no retry, no browser escalation, and no block detection. Nothing needs to be configured first.
+
+```python
+from scrape_kit import FetcherError, fetch_raw
+
+response = fetch_raw("https://api.example.com/items", timeout=10.0)
+
+if response.status == 200:
+    print(response.headers.get("Content-Type"))
+    print(response.json())
+```
+
+Signature: `fetch_raw(url, *, headers=None, timeout=30.0, max_bytes=10_000_000, method="GET", data=None) -> RawResponse`.
+
+- `timeout` is the socket-level timeout in seconds, covering connect and read. `0` is not a valid timeout; pass a positive float.
+- `max_bytes` bounds the response body. The body is read in chunks and the read stops as soon as it exceeds the cap, so an unbounded stream cannot exhaust memory. Exceeding it raises `FetcherError`.
+- `headers` are merged over the default request headers, so a `User-Agent` you set replaces the standard-library default.
+- `method` and `data` carry the HTTP method and the request body (bytes) for `POST` or `PUT`.
+- Redirects are followed by the standard library, so `response.url` is the final URL after any redirect.
+
+`RawResponse` is a frozen dataclass with `url`, `status`, `headers` (an `email.message.Message`), and `body` (bytes). Two helpers decode the body:
+
+```python
+response.text(encoding=None, errors="replace")  # charset from Content-Type, else utf-8
+response.json()                                  # parsed JSON; ValueError if the body is not JSON
+```
+
+Non-2xx responses are **returned**, not raised, so you can read an error body. Only transport failures raise:
+
+- Timeouts, DNS failures, and refused connections raise `FetcherError` with `url=` set.
+- A body over `max_bytes` raises `FetcherError` with `url=` set.
+
+### JSON and HTML convenience wrappers
+
+`fetch_json()` and `fetch_html()` call `fetch_raw()` and decode the body for you.
+
+```python
+from scrape_kit import fetch_html, fetch_json
+
+data = fetch_json("https://api.example.com/items", timeout=10.0)
+html = fetch_html("https://example.com/page", timeout=15.0)
+```
+
+`fetch_json()` returns the parsed JSON and raises `ValueError` when the body is not valid JSON. `fetch_html()` returns decoded text.
+
+Because no configuration is involved, these functions are safe to call before `configure()`, and they work from a bare `WebFetcher()` instance's environment. Use `fetch()` instead when you want retries, block detection, and browser escalation.
 
 ## Explicit WebFetcher
 
