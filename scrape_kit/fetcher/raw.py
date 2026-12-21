@@ -8,9 +8,10 @@ responses are returned, not raised, so the caller inspects the status.
 import json as _json
 import urllib.error
 import urllib.request
+from collections.abc import Mapping
 from dataclasses import dataclass
 from email.message import Message
-from typing import Any, Mapping
+from typing import Any
 from urllib.request import Request
 
 from ..errors import FetcherError

@@ -44,7 +44,7 @@ class TestRawResponse:
         assert resp.text() == "caf\u00e9"
 
     def test_edge_text_explicit_encoding_overrides_header(self):
-        resp = RawResponse("u", 200, _headers("text/html", "latin-1"), "caf\u00e9".encode("utf-8"))
+        resp = RawResponse("u", 200, _headers("text/html", "latin-1"), "caf\u00e9".encode())
         assert resp.text(encoding="utf-8") == "caf\u00e9"
 
     def test_edge_text_replaces_bad_bytes(self):
@@ -98,9 +98,8 @@ class TestFetchRaw:
         with patch(
             "scrape_kit.fetcher.raw.urllib.request.urlopen",
             side_effect=TimeoutError("timed out"),
-        ):
-            with pytest.raises(FetcherError, match="Raw fetch failed") as exc_info:
-                fetch_raw("https://example.com", timeout=1.0)
+        ), pytest.raises(FetcherError, match="Raw fetch failed") as exc_info:
+            fetch_raw("https://example.com", timeout=1.0)
         assert exc_info.value.url == "https://example.com"
 
     def test_edge_non_2xx_returns_response_not_raises(self):
