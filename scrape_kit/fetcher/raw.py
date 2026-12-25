@@ -40,7 +40,8 @@ class RawResponse:
     def text(self, encoding: str | None = None, errors: str = "replace") -> str:
         """Decode the body: explicit encoding, else charset from Content-Type, else utf-8."""
         if encoding is None:
-            encoding = self.headers.get_param("charset", header="Content-Type") or "utf-8"
+            charset = self.headers.get_param("charset", header="Content-Type")
+            encoding = charset if isinstance(charset, str) else "utf-8"
         return self.body.decode(encoding, errors=errors)
 
     def json(self) -> Any:

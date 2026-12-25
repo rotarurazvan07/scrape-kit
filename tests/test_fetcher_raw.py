@@ -84,9 +84,11 @@ class TestFetchRaw:
 
     def test_edge_body_over_max_bytes_raises_fetcher_error(self):
         mock_resp = _mock_response(b"x" * 100)
-        with patch("scrape_kit.fetcher.raw.urllib.request.urlopen", return_value=mock_resp):
-            with pytest.raises(FetcherError, match="max_bytes"):
-                fetch_raw("https://example.com", max_bytes=10)
+        with (
+            patch("scrape_kit.fetcher.raw.urllib.request.urlopen", return_value=mock_resp),
+            pytest.raises(FetcherError, match="max_bytes"),
+        ):
+            fetch_raw("https://example.com", max_bytes=10)
 
     def test_edge_body_exactly_max_bytes_is_allowed(self):
         mock_resp = _mock_response(b"x" * 10)
