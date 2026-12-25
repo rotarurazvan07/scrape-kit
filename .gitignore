@@ -226,3 +226,5 @@ autofix-files.txt
 # example runtime artifacts
 examples/quotes/quotes.db
 examples/quotes/quotes.sqlite
+examples/*/fixtures/*.sqlite
+examples/*/fixtures/.browser-state.json

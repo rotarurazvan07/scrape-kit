@@ -1,0 +1,18 @@
+# App-specific settings for examples/products.
+# Load with: scrape_kit.configure(<this directory>, "scraper_config")
+retry_indicators:
+  - "status 429"
+  - "status 503"
+block_indicators:
+  - "status 403"
+  - "Out of stock"
+parser:
+  adaptive: true
+  adaptive_domain: example-shop.test
+browser:
+  block_ads: true
+spider:
+  concurrent_requests: 4
+  concurrent_requests_per_domain: 2
+  download_delay: 0.25
+  autothrottle_enabled: true
