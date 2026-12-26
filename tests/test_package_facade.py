@@ -43,6 +43,10 @@ EXPECTED_PUBLIC_NAMES = frozenset(
         "browser",
         "scrape",
         "is_blocked",
+        "fetch_raw",
+        "fetch_json",
+        "fetch_html",
+        "RawResponse",
         "configure",
         "configure_defaults",
         "reset_shared",
@@ -94,7 +98,7 @@ def test_lazy_facade_contract_in_fresh_interpreter() -> None:
 
 
 def test_public_surface_matches_documented_contract() -> None:
-    """``__all__`` pins exactly the 23 documented public names."""
+    """``__all__`` pins exactly the 27 documented public names."""
     import scrape_kit
 
     assert set(scrape_kit.__all__) == EXPECTED_PUBLIC_NAMES
